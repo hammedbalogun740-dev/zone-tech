@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f3}
+  .sidebar{position:fixed;left:0;top:0;height:100vh;width:220px;background:#fff;border-right:0.5px solid rgba(0,0,0,.12);display:flex;flex-direction:column;z-index:10;transition:transform .3s}
+  .sidebar-logo{padding:1.25rem 1.25rem 1rem;border-bottom:0.5px solid rgba(0,0,0,.12);display:flex;align-items:center;gap:10px}
+  .logo-mark{width:32px;height:32px;border-radius:8px;background:#185FA5;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+  .logo-text{font-size:15px;font-weight:500;color:#111}
+  .nav{flex:1;padding:1rem 0.75rem;display:flex;flex-direction:column;gap:4px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;color:#666;cursor:pointer;transition:background .15s,color .15s;border:none;background:none;width:100%;text-align:left}
+  .nav-item:hover{background:#f5f5f3;color:#111}
+  .nav-item.active{background:#e6f1fb;color:#185FA5;font-weight:500}
+  .nav-item i{font-size:18px}
+  .nav-section{font-size:11px;color:#aaa;padding:12px 12px 4px;text-transform:uppercase;letter-spacing:.07em}
+  .sidebar-footer{padding:1rem 0.75rem;border-top:0.5px solid rgba(0,0,0,.12)}
+  .user-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;margin-bottom:8px}
+  .avatar{width:34px;height:34px;border-radius:50%;background:#e6f1fb;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#185FA5;flex-shrink:0}
+  .user-name{font-size:13px;font-weight:500;color:#111}
+  .user-role{font-size:12px;color:#aaa}
+  .logout-btn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border-radius:8px;background:none;border:0.5px solid rgba(0,0,0,.2);color:#c0392b;font-size:13px;cursor:pointer;transition:background .15s}
+  .logout-btn:hover{background:#fcebeb}
+  .logout-btn i{font-size:16px}
+  .main{margin-left:220px;min-height:100vh;background:#f5f5f3;transition:margin-left .3s}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid rgba(0,0,0,.12);position:sticky;top:0;z-index:5}
+  .topbar-left{display:flex;align-items:center;gap:12px}
+  .menu-btn{display:none;background:none;border:none;cursor:pointer;font-size:20px;color:#666;padding:4px}
+  .page-title{font-size:16px;font-weight:500;color:#111}
+  .topbar-right{display:flex;align-items:center;gap:8px}
+  .icon-btn{background:none;border:0.5px solid rgba(0,0,0,.12);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#666;font-size:18px;transition:background .15s}
+  .icon-btn:hover{background:#f5f5f3}
+  .badge{width:8px;height:8px;border-radius:50%;background:#185FA5;position:absolute;top:6px;right:6px}
+  .notif-wrap{position:relative}
+  .content{padding:1.5rem}
+  .greeting{font-size:20px;font-weight:500;color:#111;margin-bottom:0.25rem}
+  .subtext{font-size:13px;color:#666;margin-bottom:1.5rem}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:1.5rem}
+  .stat-card{background:#fff;border:0.5px solid rgba(0,0,0,.12);border-radius:12px;padding:1rem 1.25rem}
+  .stat-label{font-size:12px;color:#666;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .stat-label i{font-size:15px}
+  .stat-value{font-size:24px;font-weight:500;color:#111;margin-bottom:4px}
+  .stat-change{font-size:12px}
+  .up{color:#3B6D11}
+  .down{color:#c0392b}
+  .row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:1.5rem}
+  .card{background:#fff;border:0.5px solid rgba(0,0,0,.12);border-radius:12px;padding:1rem 1.25rem}
+  .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+  .card-title{font-size:14px;font-weight:500;color:#111}
+  .chip{font-size:11px;padding:3px 10px;border-radius:20px;background:#f5f5f3;color:#666}
+  .bar-wrap{display:flex;flex-direction:column;gap:10px}
+  .bar-row{display:grid;grid-template-columns:80px 1fr 45px;align-items:center;gap:10px}
+  .bar-label{font-size:12px;color:#666}
+  .bar-track{height:8px;border-radius:4px;background:#f5f5f3;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+  .bar-val{font-size:12px;font-weight:500;color:#111;text-align:right}
+  .activity-list{display:flex;flex-direction:column}
+  .activity-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:0.5px solid rgba(0,0,0,.08)}
+  .activity-item:last-child{border-bottom:none}
+  .activity-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+  .activity-text{font-size:13px;color:#111;margin-bottom:2px}
+  .activity-time{font-size:12px;color:#aaa}
+  .chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:0.5rem}
+  .chart-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+  .chart-bar-inner{width:100%;border-radius:4px 4px 0 0;background:#B5D4F4;transition:background .2s;cursor:pointer;margin-top:auto}
+  .chart-bar-inner:hover,.chart-bar-inner.active{background:#185FA5}
+  .chart-xlabel{font-size:10px;color:#aaa}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9}
+  @media(max-width:640px){
+    .sidebar{transform:translateX(-100%)}
+    .sidebar.open{transform:translateX(0)}
+    .main{margin-left:0}
+    .menu-btn{display:flex}
+    .overlay.open{display:block}
+    .row{grid-template-columns:1fr}
+    .content{padding:1rem}
+    .stats-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:380px){
+    .stats-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark"><i class="ti ti-bolt"></i></div>
+    <span class="logo-text">Nexus</span>
+  </div>
+  <nav class="nav">
+    <span class="nav-section">Main</span>
+    <button class="nav-item active"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+    <button class="nav-item"><i class="ti ti-chart-bar"></i>Analytics</button>
+    <button class="nav-item"><i class="ti ti-users"></i>Users</button>
+    <button class="nav-item"><i class="ti ti-receipt"></i>Orders</button>
+    <span class="nav-section">Manage</span>
+    <button class="nav-item"><i class="ti ti-folder"></i>Projects</button>
+    <button class="nav-item"><i class="ti ti-calendar"></i>Schedule</button>
+    <button class="nav-item"><i class="ti ti-settings"></i>Settings</button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="avatar">AM</div>
+      <div>
+        <div class="user-name">Amara Mensah</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="alert('Logged out!')">
+      <i class="ti ti-logout"></i>
+      Sign out
+    </button>
+  </div>
+</div>
+
+<div class="main" id="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="toggleSidebar()"><i class="ti ti-menu-2"></i></button>
+      <span class="page-title">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-wrap">
+        <button class="icon-btn"><i class="ti ti-bell"></i></button>
+        <div class="badge"></div>
+      </div>
+      <button class="icon-btn"><i class="ti ti-search"></i></button>
+      <div class="avatar" style="width:34px;height:34px;font-size:13px;cursor:pointer">AM</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="greeting">Good morning, Amara 👋</div>
+    <div class="subtext">Here's what's happening with your business today.</div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-currency-dollar"></i>Revenue</div>
+        <div class="stat-value">$84,320</div>
+        <div class="stat-change up">↑ +12.4% this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-users"></i>Active users</div>
+        <div class="stat-value">3,741</div>
+        <div class="stat-change up">↑ +8.1% this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-shopping-cart"></i>Orders</div>
+        <div class="stat-value">1,208</div>
+        <div class="stat-change down">↓ −2.3% vs last week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-star"></i>Satisfaction</div>
+        <div class="stat-value">94%</div>
+        <div class="stat-change up">↑ +1.5 pts</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Revenue overview</span>
+          <span class="chip">Last 7 days</span>
+        </div>
+        <div class="chart-bars" id="chart-bars"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Top categories</span>
+        </div>
+        <div class="bar-wrap" id="cat-bars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Recent activity</span>
+        <span class="chip">Today</span>
+      </div>
+      <div class="activity-list" id="activity"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const vals=[62,78,55,91,84,110,97];
+const max=Math.max(...vals);
+const bars=document.getElementById('chart-bars');
+days.forEach((d,i)=>{
+  const col=document.createElement('div');
+  col.className='chart-bar-col';
+  const pct=Math.round((vals[i]/max)*100);
+  col.innerHTML=`<div class="chart-bar-inner${i===5?' active':''}" style="height:${pct}%" title="$${vals[i]}k"></div><span class="chart-xlabel">${d}</span>`;
+  bars.appendChild(col);
+});
+
+const cats=[{l:'Software',v:72,c:'#185FA5'},{l:'Design',v:58,c:'#1D9E75'},{l:'Marketing',v:45,c:'#BA7517'},{l:'Support',v:30,c:'#D4537E'}];
+const cb=document.getElementById('cat-bars');
+cats.forEach(c=>{
+  cb.innerHTML+=`<div class="bar-row"><span class="bar-label">${c.l}</span><div class="bar-track"><div class="bar-fill" style="width:${c.v}%;background:${c.c}"></div></div><span class="bar-val">${c.v}%</span></div>`;
+});
+
+const acts=[
+  {icon:'ti-user-plus',color:'#e6f1fb',tc:'#185FA5',text:'New user registered — Kojo Asante',time:'2 min ago'},
+  {icon:'ti-receipt',color:'#eaf3de',tc:'#3B6D11',text:'Order #1284 completed — $340.00',time:'18 min ago'},
+  {icon:'ti-alert-triangle',color:'#faeeda',tc:'#854F0B',text:'Server load exceeded 80% threshold',time:'42 min ago'},
+  {icon:'ti-star',color:'#fbeaf0',tc:'#993556',text:'5-star review received from Fatima B.',time:'1 hr ago'},
+  {icon:'ti-download',color:'#e1f5ee',tc:'#0F6E56',text:'Monthly report exported by admin',time:'3 hr ago'}
+];
+const al=document.getElementById('activity');
+acts.forEach(a=>{
+  al.innerHTML+=`<div class="activity-item"><div class="activity-icon" style="background:${a.color};color:${a.tc}"><i class="ti ${a.icon}"></i></div><div><div class="activity-text">${a.text}</div><div class="activity-time">${a.time}</div></div></div>`;
+});
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+</script>
+</body>
+</html>
