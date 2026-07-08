@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 import os
+import traceback
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, login_required, login_user, logout_user
 import secrets
@@ -20,7 +21,7 @@ from flask_mail import Mail, Message
 
 from dotenv import load_dotenv
 
-from utils import generate_random_otp
+from utils import generate_random_otp, send_registration_mail
 
 
 import psycopg2
@@ -91,10 +92,59 @@ def index():
 
 
 
-@app.route('/register' ,methods=['GET', 'POST'])
-def register():
-    form = Logins()
+# @app.route('/register' ,methods=['GET', 'POST'])
+# def register():
+#     form = Logins()
 
+    
+#     if form.validate_on_submit():
+#         email = form.email.data.lower()
+#         name = form.full_name.data
+#         password = form.password.data
+
+#         user = User(email=email, username=name, password=generate_password_hash(password))
+#         _new_otp = generate_random_otp(5)
+#         token = OTPToken(
+#             token=_new_otp,expires_at=datetime.now() + timedelta(minutes=OTP_LIFESPAN_MINUTES),
+#             user=user
+#         )
+
+        
+
+#         msg = Message(
+#             subject=f"Verify Account: Your OTP is {_new_otp}",
+#             body=f"Welcome\nYour OTP is {token.token}",
+#             recipients=[user.email]
+#         )
+        
+#         html_text = render_template(
+#             "email/verify-email.html",
+#             username=user.username,
+#             otp=token.token
+#         )
+        
+
+#         msg.html = html_text
+        
+#         # mail.send(msg)
+
+#         db.session.add_all([user, token])
+#         db.session.commit()
+
+    
+#         session['user_being_verified'] = user.id
+
+#         flash ("Sign up success", category="success")
+
+#         return redirect(url_for('verify_otp'))
+
+#     return render_template("register.html", form=form)
+
+
+@app.route("/register", methods=['POST','GET'])
+def register():
+    
+    form = Logins()
     
     if form.validate_on_submit():
         email = form.email.data.lower()
@@ -102,41 +152,50 @@ def register():
         password = form.password.data
 
         user = User(email=email, username=name, password=generate_password_hash(password))
-        _new_otp = generate_random_otp(5)
+        __new_otp = generate_random_otp(5)
         token = OTPToken(
-            token=_new_otp,expires_at=datetime.now() + timedelta(minutes=OTP_LIFESPAN_MINUTES),
-            user=user
+        token = __new_otp,
+        expires_at = datetime.now() + timedelta(minutes=OTP_LIFESPAN_MINUTES),
+        user= user   
         )
 
-        
 
-        msg = Message(
-            subject=f"Verify Account: Your OTP is {_new_otp}",
-            body=f"Welcome\nYour OTP is {token.token}",
+        db.session.add_all([user,token])
+        db.session.commit()
+        session["user_being_verified"] = user.id
+
+        msg= Message(
+            subject=f"Verifiy Account: Your OTP is {__new_otp}",
+            body=f"Welcome\nYour OTP is {token.token} ",
             recipients=[user.email]
         )
-        
-        html_text = render_template(
-            "email/verify-email.html",
-            username=user.username,
-            otp=token.token
-        )
-        
-
+        html_text = render_template("email/verify-email.html", user=user.username,  otp=token.token)
         msg.html = html_text
+        # print("MAIL_USERNAME:", app.config['MAIL_USERNAME'])
+        # print("MAIL_PASSWORD:", app.config['MAIL_PASSWORD'])
         
         # mail.send(msg)
-
-        db.session.add_all([user, token])
-        db.session.commit()
-
+        try:
+            brevo_response = send_registration_mail(
+                to=user.email,
+                username=user.username,
+                otp=__new_otp,
+                html_content=html_text
+            )
+            
+            
+            
+        except Exception as e:
+            flash("Account created but there was an error  sending the email", category="danger")
+            print("An error occured while sending")
+            traceback.print_exc()
+            return redirect(url_for('register'))
+        
     
         session['user_being_verified'] = user.id
 
-        flash ("Sign up success", category="success")
-
-        return redirect(url_for('verify_otp'))
-
+        flash ("Sign up success. Verify your OTP", category="success")
+        return redirect(url_for("verify_otp"))
     return render_template("register.html", form=form)
 
 
