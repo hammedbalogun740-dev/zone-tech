@@ -26,7 +26,7 @@ def send_registration_mail(
     payload = {  
             "sender":{  
                 "name":"Tech Zone",
-                "email":"hammedbalogun740@gmail.com"
+                "email":"hammedola968@gmail.com"
             },
             "to":[  
             {  
