@@ -125,7 +125,7 @@ def register():
 
         msg.html = html_text
         
-        mail.send(msg)
+        # mail.send(msg)
 
         db.session.add_all([user, token])
         db.session.commit()
