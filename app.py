@@ -310,7 +310,7 @@ def forget_password():
             html_text = render_template("email/reset-password.html", username=user.username, otp=token.token)
 
             msg.html = html_text
-            mail.send(msg)
+            # mail.send(msg)
             session['user_being_verified'] = user.id
             flash ("OTP verified successfully. You can now reset your password.", "success")
             return redirect(url_for('password_reset'))
